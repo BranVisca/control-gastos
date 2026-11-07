@@ -1,9 +1,22 @@
+import json
+import os
+
+ARCHIVO = "gastos.json"
+
+def cargar_gastos():
+    if os.path.exists(ARCHIVO):
+        with open(ARCHIVO, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+def guardar_gastos(gastos):
+    with open(ARCHIVO, "w", encoding="utf-8") as f:
+        json.dump(gastos, f, ensure_ascii=False, indent=2)
+
 
 print("=== Control de gastos ===")
 
-gastos = []
-
-
+gastos = cargar_gastos() 
 while True: 
     monto = float(input("¿Cuanto gastaste?"))
     categoria = input("¿En que categoria? (comida, transporte, etc.)")
@@ -16,6 +29,8 @@ while True:
     if otro.lower() != "s":
         break
 
+
+guardar_gastos(gastos)
 
 print()
 print("=== Tus gastos ===")
