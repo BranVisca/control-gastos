@@ -18,7 +18,13 @@ print("=== Control de gastos ===")
 
 gastos = cargar_gastos() 
 while True: 
-    monto = float(input("¿Cuanto gastaste?"))
+    while True:
+        try:
+            monto = float(input("¿Cuánto gastaste? "))
+            break
+        except ValueError:
+            print("Eso no es un número, intenta de nuevo.")
+
     categoria = input("¿En que categoria? (comida, transporte, etc.)")
     descripcion = input("Descripcion: ")
     
