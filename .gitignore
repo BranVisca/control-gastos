@@ -1,3 +1,4 @@
 gastos.json
 __pycache__/
 .venv/ 
+gastos.db
