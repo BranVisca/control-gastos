@@ -1,51 +1,101 @@
-import json
-import os
+import sqlite3
 
-ARCHIVO = "gastos.json"
+ARCHIVO_DB = "gastos.db"
 
-def cargar_gastos():
-    if os.path.exists(ARCHIVO):
-        with open(ARCHIVO, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return []
+def conectar():
+    return sqlite3.connect(ARCHIVO_DB)
 
-def guardar_gastos(gastos):
-    with open(ARCHIVO, "w", encoding="utf-8") as f:
-        json.dump(gastos, f, ensure_ascii=False, indent=2)
 
+
+def crear_tabla():
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS gastos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            monto REAL NOT NULL,
+            categoria TEXT NOT NULL,
+            descripcion TEXT
+        )
+    """)
+    conexion.commit()
+    conexion.close()
+
+
+
+
+def agregar_gasto(monto, categoria, descripcion):
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute(
+        "INSERT INTO gastos (monto, categoria, descripcion) VALUES (?, ?, ?)",
+        (monto, categoria, descripcion),
+    )
+    conexion.commit()
+    conexion.close()
+
+
+def obtener_gastos():
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute("SELECT monto, categoria, descripcion FROM gastos ORDER BY id")
+    filas = cursor.fetchall()
+    conexion.close()
+    return filas 
+
+
+
+def obtener_total():
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute("SELECT SUM(monto) FROM gastos")
+    total = cursor.fetchone()[0]
+    conexion.close()
+    return total or 0
+
+
+crear_tabla()
 
 print("=== Control de gastos ===")
 
-gastos = cargar_gastos() 
-while True: 
+while True:
     while True:
         try:
-            monto = float(input("¿Cuánto gastaste? "))
+            monto = float(input("¿Cuanto gastaste?"))
             break
         except ValueError:
-            print("Eso no es un número, intenta de nuevo.")
+            print("Eso no es un numero, intenta de nuevo perro.")
 
-    categoria = input("¿En que categoria? (comida, transporte, etc.)")
-    descripcion = input("Descripcion: ")
-    
-    gasto = {"monto": monto, "categoria": categoria, "descripcion": descripcion}
-    gastos.append(gasto)
-    
+
+    categoria = input("¿En que categoria? (comida, transporte, etc.)").strip()
+    descripcion = input("Descripcion:").strip()
+
+
+    agregar_gasto(monto, categoria, descripcion)
+
     otro = input("¿Registrar otro gasto? (s/n) ")
     if otro.lower() != "s":
         break
 
 
-guardar_gastos(gastos)
 
 print()
 print("=== Tus gastos ===")
-total = 0 
-for gasto in gastos: 
-    print(f"- ${gasto['monto']:.2f} | {gasto['categoria']} | {gasto['descripcion']}")
-    total += gasto["monto"]
+for monto, categoria, descripcion in obtener_gastos():
+    print(f"- ${monto:.2f} | {categoria} | {descripcion}")
 
-print(f"Total gastado: ${total:.2f}")
+print(f"Total gastado: ${obtener_total():.2f}")
+
+
+
+
+
+
+
+
+  
+
+
 
 
 
