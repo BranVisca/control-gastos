@@ -65,7 +65,10 @@ def total_por_categoria():
 
 crear_tabla()
 
-print("=== Control de gastos ===")
+
+if __name__ == "__main__":
+    print("=== Control de gastos ===")
+
 
 while True:
     while True:
@@ -99,6 +102,7 @@ print(f"Total gastado: ${obtener_total():.2f}")
 print()
 print("=== Total por categoría ===")
 for categoria, total in total_por_categoria():
+    
     print(f"- {categoria}: ${total:.2f}")
 
 
