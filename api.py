@@ -1,7 +1,15 @@
 from fastapi import FastAPI
-from gastos import obtener_gastos, obtener_total, total_por_categoria
+from pydantic import BaseModel, Field
+from gastos import agregar_gasto, obtener_gastos, obtener_total, total_por_categoria
 
 app = FastAPI()
+
+
+class GastoNuevo(BaseModel):
+    monto: float = Field(gt=0)
+    categoria: str = Field(min_length=1)
+    descripcion: str = ""
+
 
 
 @app.get("/gastos")
@@ -23,3 +31,9 @@ def por_categoria():
         {"categoria": categoria, "total": total}
         for categoria, total in total_por_categoria()
     ]
+
+
+@app.post("/gastos")
+def crear_gasto(gasto: GastoNuevo):
+    agregar_gasto(gasto.monto, gasto.categoria, gasto.descripcion)
+    return {"mensaje": "Gasto agregado"}
