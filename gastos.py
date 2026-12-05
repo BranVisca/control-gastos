@@ -54,6 +54,15 @@ def obtener_total():
     return total or 0
 
 
+def total_por_categoria():
+    conexion = conectar()
+    cursor = conexion.cursor()
+    cursor.execute("SELECT categoria, SUM(monto) FROM gastos GROUP BY categoria")
+    filas = cursor.fetchall()
+    conexion.close()
+    return filas
+
+
 crear_tabla()
 
 print("=== Control de gastos ===")
@@ -85,6 +94,12 @@ for monto, categoria, descripcion in obtener_gastos():
     print(f"- ${monto:.2f} | {categoria} | {descripcion}")
 
 print(f"Total gastado: ${obtener_total():.2f}")
+
+
+print()
+print("=== Total por categoría ===")
+for categoria, total in total_por_categoria():
+    print(f"- {categoria}: ${total:.2f}")
 
 
 
