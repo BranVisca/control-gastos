@@ -1,3 +1,4 @@
+from fastapi.responses import FileResponse
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 from gastos import agregar_gasto, obtener_gastos, obtener_total, total_por_categoria
@@ -37,3 +38,7 @@ def por_categoria():
 def crear_gasto(gasto: GastoNuevo):
     agregar_gasto(gasto.monto, gasto.categoria, gasto.descripcion)
     return {"mensaje": "Gasto agregado"}
+
+@app.get("/")
+def inicio():
+    return FileResponse("index.html")
